@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIGHT SHIFT ANOMALY // 00:00 - 06:00</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&family=Orbitron:wght@600;900&family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #08090c;
+            --neon-green: #00ff66;
+            --neon-red: #ff1e44;
+            --neon-amber: #ffaa00;
+            --neon-cyan: #00e5ff;
+            --neon-purple: #c300ff;
+            --dark-panel: #11141a;
+            --border-glow: #00ff6644;
+            --glass-tint: rgba(10, 25, 30, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #d1d5db;
+            font-family: 'Share Tech Mono', monospace;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* CRT Overlay & Scanlines */
+        .crt::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 255, 0, 0.03));
+            z-index: 100;
+            background-size: 100% 3px, 4px 100%;
+            pointer-events: none;
+        }
+
+        .crt::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.85) 100%);
+            z-index: 101;
+            pointer-events: none;
+        }
+
+        /* Glitch and flicker animations */
+        @keyframes flicker {
+            0% { opacity: 0.98; }
+            5% { opacity: 0.85; }
+            10% { opacity: 0.98; }
+            45% { opacity: 0.95; }
+            50% { opacity: 0.75; }
+            55% { opacity: 0.98; }
+            80% { opacity: 0.92; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes pulseAlert {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 30, 68, 0.4); border-color: var(--neon-red); }
+            50% { box-shadow: 0 0 35px rgba(255, 30, 68, 0.9); border-color: #ff8899; }
+        }
+
+        @keyframes heartThump {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.35); filter: drop-shadow(0 0 10px #ff1e44); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.2); filter: drop-shadow(0 0 5px #ff1e44); }
+            60% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            animation: flicker 0.2s infinite;
+        }
+
+        /* Top Status Bar */
+        .top-bar {
+            height: 52px;
+            background: #090c10;
+            border-bottom: 2px solid #1f293d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 10;
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.15rem;
+            color: var(--neon-green);
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-title .live-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--neon-red);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--neon-red);
+            animation: pulseAlert 1.5s infinite;
+        }
+
+        .stats-group {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            font-size: 0.95rem;
+        }
+
+        .stat-badge {
+            background: #131924;
+            border: 1px solid #28334a;
+            padding: 4px 14px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-badge span.val {
+            color: var(--neon-cyan);
+            font-weight: bold;
+        }
+
+        /* Main Workspace Layout */
+        .game-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 280px 1fr 340px;
+            gap: 12px;
+            padding: 12px;
+            overflow: hidden;
+            background: #050608;
+        }
+
+        /* Side Panel: Protocol Handbook & Manual */
+        .handbook-panel {
+            background: var(--dark-panel);
+            border: 1px solid #202738;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: #171c26;
+            padding: 10px 14px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--neon-amber);
+            letter-spacing: 1px;
+            border-bottom: 1px solid #252e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .handbook-content {
+            padding: 14px;
+            overflow-y: auto;
+            flex: 1;
+            font-size: 0.82rem;
+            line-height: 1.45;
+            color: #94a3b8;
+        }
+
+        .rule-card {
+            background: #0d1117;
+            border-left: 3px solid var(--neon-amber);
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .rule-card.danger {
+            border-left-color: var(--neon-red);
+            background: #1a0f12;
+            color: #fca5a5;
+        }
+
+        .rule-card.warning {
+            border-left-color: var(--neon-cyan);
+            background: #0b151e;
+        }
+
+        .rule-card b {
+            color: #f1f5f9;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        /* Middle View: The Customer Window & Atmosphere */
+        .window-area {
+            position: relative;
+            background: radial-gradient(circle at center, #141b24 0%, #06090e 100%);
+            border: 2px solid #263147;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: inset 0 0 80px rgba(0,0,0,0.9);
+        }
+
+        .security-glass-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 40%, rgba(255,255,255,0.01) 100%);
+            border: 1px solid rgba(0,229,255,0.1);
+            z-index: 5;
+        }
+
+        .glass-scratch {
+            position: absolute;
+            top: 20%;
+            left: 30%;
+            width: 80px;
+            height: 2px;
+            background: rgba(255,255,255,0.08);
+            transform: rotate(-25deg);
+        }
+
+        /* Shutter system */
+        .security-shutter {
+            position: absolute;
+            top: -100%;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, #1b212c, #1b212c 20px, #0e1218 20px, #0e1218 40px);
+            border-bottom: 8px solid var(--neon-amber);
+            z-index: 20;
+            transition: top 0.4s cubic-bezier(0.1, 0.9, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+        }
+
+        .security-shutter.closed {
+            top: 0;
+        }
+
+        .shutter-warning {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            color: var(--neon-amber);
+            letter-spacing: 4px;
+            background: rgba(0,0,0,0.85);
+            padding: 10px 30px;
+            border: 2px dashed var(--neon-amber);
+        }
+
+        /* Customer visual container */
+        .customer-viewport {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .customer-figure {
+            width: 260px;
+            height: 310px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .avatar-frame {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-head {
+            width: 130px;
+            height: 155px;
+            background: #9ca3af;
+            border-radius: 50% 50% 46% 46%;
+            position: relative;
+            border: 2px solid #1e293b;
+            box-shadow: inset 0 -15px 25px rgba(0,0,0,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .avatar-hair {
+            position: absolute;
+            top: -6px;
+            width: 136px;
+            height: 60px;
+            background: #27272a;
+            border-radius: 50% 50% 10% 10%;
+        }
+
+        .avatar-eyes {
+            position: absolute;
+            top: 55px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 20px;
+        }
+
+        .avatar-eye {
+            width: 20px;
+            height: 14px;
+            background: #fff;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .avatar-pupil {
+            width: 8px;
+            height: 8px;
+            background: #0f172a;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .avatar-mouth {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 32px;
+            height: 8px;
+            background: #3f3f46;
+            border-radius: 0 0 10px 10px;
+            transition: all 0.3s ease;
+        }
+
+        .avatar-body {
+            width: 230px;
+            height: 120px;
+            background: #334155;
+            border-radius: 50px 50px 0 0;
+            margin-top: -15px;
+            border: 2px solid #1e293b;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* UV Light Effect on Character */
+        .uv-active .avatar-head {
+            background: #3b0764 !important;
+            box-shadow: 0 0 35px #a855f7, inset 0 0 20px #c084fc;
+        }
+        
+        .uv-active .anomaly-vein {
+            opacity: 1 !important;
+            display: block !important;
+        }
+
+        .anomaly-vein {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        /* Customer Dialogue bubble */
+        .dialogue-box {
+            position: absolute;
+            bottom: 20px;
+            background: rgba(10, 15, 23, 0.92);
+            border: 1px solid var(--neon-cyan);
+            border-radius: 4px;
+            padding: 10px 18px;
+            max-width: 85%;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dialogue-box::before {
+            content: "💬";
+        }
+
+        /* Action Buttons */
+        .counter-controls {
+            background: #0a0e17;
+            border-top: 2px solid #1c2638;
+            padding: 14px 20px;
+            display: flex;
+            gap: 14px;
+            z-index: 10;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px 10px;
+            border: none;
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .btn-allow {
+            background: #064e3b;
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+        }
+
+        .btn-allow:hover {
+            background: #047857;
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-lockdown {
+            background: #7f1d1d;
+            color: #fca5a5;
+            border: 1px solid var(--neon-red);
+            box-shadow: 0 0 10px rgba(255, 30, 68, 0.2);
+        }
+
+        .btn-lockdown:hover {
+            background: #991b1b;
+            box-shadow: 0 0 25px rgba(255, 30, 68, 0.6);
+            transform: translateY(-2px);
+        }
+
+        /* Right Panel: Investigation Scanner Devices */
+        .investigation-panel {
+            background: var(--dark-panel);
+            border: 1px solid #202738;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .tool-widget {
+            background: #0a0e16;
+            border: 1px solid #252f44;
+            border-radius: 4px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tool-widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            color: var(--neon-cyan);
+        }
+
+        /* ID Card Display */
+        .id-card {
+            background: #e2e8f0;
+            color: #0f172a;
+            border-radius: 6px;
+            padding: 8px 12px;
+            position: relative;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.75rem;
+            border: 2px solid #94a3b8;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .id-card-top {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #64748b;
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+            font-weight: bold;
+            font-size: 0.7rem;
+            color: #334155;
+        }
+
+        .id-card-body {
+            display: flex;
+            gap: 8px;
+        }
+
+        .id-photo-placeholder {
+            width: 46px;
+            height: 54px;
+            background: #94a3b8;
+            border: 1px solid #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .id-details {
+            flex: 1;
+            line-height: 1.3;
+        }
+
+        .id-stamp {
+            position: absolute;
+            right: 12px;
+            bottom: 6px;
+            border: 2px solid #059669;
+            color: #059669;
+            padding: 1px 6px;
+            font-weight: 900;
+            font-size: 0.65rem;
+            transform: rotate(-12deg);
+            border-radius: 3px;
+        }
+
+        /* UV Toggle Button */
+        .btn-tool {
+            background: #1a2233;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-tool:hover {
+            background: #28354d;
+            border-color: var(--neon-cyan);
+        }
+
+        .btn-tool.active-uv {
+            background: #581c87;
+            color: #f3e8ff;
+            border-color: var(--neon-purple);
+            box-shadow: 0 0 15px rgba(195, 0, 255, 0.6);
+        }
+
+        /* Pulse Graph Monitor */
+        .pulse-monitor {
+            background: #020617;
+            border: 1px solid #1e293b;
+            border-radius: 4px;
+            height: 60px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            justify-content: space-between;
+        }
+
+        .ecg-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .bpm-display {
+            position: relative;
+            z-index: 2;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--neon-red);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .heart-icon {
+            display: inline-block;
+            animation: heartThump 0.9s infinite;
+        }
+
+        /* Voice Frequency Wave */
+        .audio-wave-box {
+            background: #030712;
+            border: 1px solid #1e293b;
+            border-radius: 4px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .audio-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 36px;
+            justify-content: center;
+        }
+
+        .audio-bar {
+            width: 6px;
+            background: var(--neon-cyan);
+            border-radius: 2px 2px 0 0;
+            height: 4px;
+            transition: height 0.1s ease;
+        }
+
+        /* Game Over / Victory Modal */
+        .overlay-screen {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .overlay-screen.active {
+            display: flex;
+        }
+
+        .overlay-title {
+            font-family: 'Cinzel Decorative', cursive, 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            color: var(--neon-red);
+            text-shadow: 0 0 30px var(--neon-red);
+            margin-bottom: 12px;
+            letter-spacing: 4px;
+        }
+
+        .overlay-desc {
+            font-size: 1.15rem;
+            color: #94a3b8;
+            max-width: 550px;
+            line-height: 1.6;
+            margin-bottom: 28px;
+        }
+
+        .btn-restart {
+            background: var(--neon-red);
+            color: #000;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.1rem;
+            padding: 14px 36px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255, 30, 68, 0.8);
+            letter-spacing: 2px;
+        }
+
+        .btn-restart:hover {
+            transform: scale(1.05);
+            background: #ff4d6d;
+        }
+
+        /* Sound Toggle */
+        .sound-btn {
+            background: #172033;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .sound-btn.active {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+        }
+
+        .flash-effect {
+            position: absolute;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 300;
+            transition: opacity 0.05s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090c10;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #253147;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="crt">
+    <div class="flash-effect" id="flashScreen"></div>
+
+    <div class="app-container">
+        <!-- TOP STATUS HEADER -->
+        <header class="top-bar">
+            <div class="brand-title">
+                <span class="live-dot"></span>
+                <span>METRO GAS & SHOP // GECE NÖBETİ</span>
+            </div>
+
+            <div class="stats-group">
+                <div class="stat-badge">
+                    <span>SAAT:</span>
+                    <span class="val" id="timeDisplay">00:00</span>
+                </div>
+                <div class="stat-badge">
+                    <span>HAYATTA KALMA:</span>
+                    <span class="val" id="scoreDisplay">0 / 6 Müşteri</span>
+                </div>
+                <div class="stat-badge">
+                    <span>GÜVENLİK KASA:</span>
+                    <span class="val" id="moneyDisplay" style="color: var(--neon-green);">$0</span>
+                </div>
+                <div class="stat-badge">
+                    <span>AKIL SAĞLIĞI:</span>
+                    <span class="val" id="sanityDisplay" style="color: #f43f5e;">100%</span>
+                </div>
+                <button class="sound-btn active" id="audioToggleBtn" onclick="toggleAudio()">🔊 SES AÇIK</button>
+            </div>
+        </header>
+
+        <!-- MAIN INTERACTIVE GRID -->
+        <main class="game-grid">
+            
+            <!-- LEFT PANEL: PROTOCOL PROTOCOLS & RULES -->
+            <aside class="handbook-panel">
+                <div class="panel-header">
+                    <span>📋 GÜVENLİK PROTOKOLÜ</span>
+                    <span style="font-size: 0.65rem; color: #64748b;">REV. 4.09</span>
+                </div>
+                <div class="handbook-content">
+                    <div class="rule-card danger">
+                        <b>⚠️ KESİN KURAL 1: GÖZ BEBEKLERİ</b>
+                        UV ışığında veya dikkatli bakıldığında anormal parlayan, çift göz bebeği olan veya dikey yarık gözler ANOMALİDİR.
+                    </div>
+                    <div class="rule-card">
+                        <b>🫀 KURAL 2: NABIZ ANALİZİ</b>
+                        Normal bir insanın nabzı 55 - 110 BPM arasındadır. 0 BPM (ölü) veya 180+ BPM atan varlıkları içeri ALMAYIN.
+                    </div>
+                    <div class="rule-card warning">
+                        <b>💳 KURAL 3: KİMLİK KONTROLÜ</b>
+                        - Son geçerlilik tarihi 2026'dan önce olamaz.<br>
+                        - Şehir damgası "GEÇERLİ / ONAYLI" olmalıdır.<br>
+                        - Şüpheli isim veya tarihler sahtedir.
+                    </div>
+                    <div class="rule-card danger">
+                        <b>🟣 KURAL 4: UV IŞIK TARAMASI</b>
+                        UV feneri açıldığında derisinde parlayan mor damarlar beliren varlıklar kılık değiştirmiş "MİMİK"tir.
+                    </div>
+                    <div class="rule-card">
+                        <b>🎙️ KURAL 5: SES VE İFADE</b>
+                        Cümleleri ters frekans içeren veya garip fısıltılar çıkaran varlıkları anında kepenk ile engelleyin!
+                    </div>
+                </div>
+            </aside>
+
+            <!-- MIDDLE: CHECKOUT WINDOW & CUSTOMER VIEWPORT -->
+            <section class="window-area">
+                <div class="security-glass-overlay">
+                    <div class="glass-scratch"></div>
+                </div>
+
+                <!-- Emergency Shutter Barrier -->
+                <div class="security-shutter" id="securityShutter">
+                    <div class="shutter-warning">⛔ KEPENK KAPALI // ACİL DURUM</div>
+                    <p style="color: #94a3b8; margin-top: 15px; letter-spacing: 2px;">ARINDIRMA GAZI DEVREDE...</p>
+                </div>
+
+                <!-- Customer Visual -->
+                <div class="customer-viewport" id="customerViewport">
+                    <div class="customer-figure" id="customerFigure">
+                        <div class="avatar-frame" id="avatarFrame">
+                            
+                            <!-- Head and face components -->
+                            <div class="avatar-head" id="avatarHead">
+                                <div class="avatar-hair" id="avatarHair"></div>
+                                
+                                <div class="avatar-eyes">
+                                    <div class="avatar-eye">
+                                        <div class="avatar-pupil" id="pupilLeft"></div>
+                                    </div>
+                                    <div class="avatar-eye">
+                                        <div class="avatar-pupil" id="pupilRight"></div>
+                                    </div>
+                                </div>
+
+                                <div class="avatar-mouth" id="avatarMouth"></div>
+
+                                <!-- Hidden Anomaly Veins (revealed under UV) -->
+                                <svg class="anomaly-vein" id="anomalyVeins" viewBox="0 0 100 100">
+                                    <path d="M20,20 Q35,45 25,75 M75,20 Q60,50 80,80 M45,10 Q50,40 45,60" stroke="#d946ef" stroke-width="2.5" fill="none" stroke-dasharray="2,2"/>
+                                    <circle cx="50" cy="50" r="4" fill="#a855f7"/>
+                                </svg>
+                            </div>
+
+                            <!-- Body -->
+                            <div class="avatar-body" id="avatarBody"></div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Dialogue -->
+                    <div class="dialogue-box" id="dialogueText">
+                        "İyi geceler usta... Bir paket sigara ve benzin alacaktım."
+                    </div>
+                </div>
+
+                <!-- Counter Bottom Action Controls -->
+                <div class="counter-controls">
+                    <button class="btn-action btn-allow" onclick="handleDecision(true)">
+                        <span>✅</span>
+                        <span>GEÇİŞ VER / SATIŞ YAP</span>
+                    </button>
+                    <button class="btn-action btn-lockdown" onclick="handleDecision(false)">
+                        <span>🚨</span>
+                        <span>KEPENK İNDİR (ANOMALİ!)</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: SCANNER DEVICES & SENSORS -->
+            <aside class="investigation-panel">
+                <div class="panel-header">
+                    <span>🔬 TEZGAH DEDEKTÖRLERİ</span>
+                    <span style="color: var(--neon-cyan);">ONLINE</span>
+                </div>
+
+                <!-- ID Card Widget -->
+                <div class="tool-widget">
+                    <div class="tool-widget-header">
+                        <span>KİMLİK KARTI (UZATILAN)</span>
+                        <span id="idStatusBadge" style="color: var(--neon-green);">TARANDI</span>
+                    </div>
+                    <div class="id-card" id="idCardDisplay">
+                        <div class="id-card-top">
+                            <span>KİMLİK // METRO BÖLGESİ</span>
+                            <span id="idDocNumber">#9402-A</span>
+                        </div>
+                        <div class="id-card-body">
+                            <div class="id-photo-placeholder" id="idPhotoIcon">👤</div>
+                            <div class="id-details">
+                                <div><b>İSİM:</b> <span id="idName">Ahmet Yılmaz</span></div>
+                                <div><b>D.TARİHİ:</b> <span id="idBirth">1988</span></div>
+                                <div><b>G.TARİHİ:</b> <span id="idExpiry">2029</span></div>
+                            </div>
+                        </div>
+                        <div class="id-stamp" id="idStamp">ONAYLI</div>
+                    </div>
+                </div>
+
+                <!-- UV Blacklight Scanner -->
+                <div class="tool-widget">
+                    <div class="tool-widget-header">
+                        <span>UV SPEKTRUM FENERİ</span>
+                        <span id="uvStateText" style="color: #64748b;">KAPALI</span>
+                    </div>
+                    <button class="btn-tool" id="uvButton" onclick="toggleUVLight()">
+                        <span>🔦</span>
+                        <span id="uvBtnLabel">UV IŞIĞINI AÇ / KAPA</span>
+                    </button>
+                    <div style="font-size: 0.7rem; color: #64748b;">
+                        *Cilt altındaki gizli parazit ve damarları ortaya çıkarır.
+                    </div>
+                </div>
+
+                <!-- Pulse Monitor -->
+                <div class="tool-widget">
+                    <div class="tool-widget-header">
+                        <span>BİYOMETRİK NABIZ SENSÖRÜ</span>
+                        <span style="color: var(--neon-red);">CANLI</span>
+                    </div>
+                    <div class="pulse-monitor">
+                        <canvas id="ecgCanvas" class="ecg-canvas" width="280" height="60"></canvas>
+                        <div class="bpm-display">
+                            <span class="heart-icon">🫀</span>
+                            <span id="bpmValue">74 BPM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Voice / Frequency Stress Meter -->
+                <div class="tool-widget">
+                    <div class="tool-widget-header">
+                        <span>SES FREKANS ANALİZÖRÜ</span>
+                        <span id="voiceStressBadge" style="color: var(--neon-cyan);">NORMAL</span>
+                    </div>
+                    <div class="audio-wave-box">
+                        <div class="audio-bars" id="audioBarsContainer">
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                            <div class="audio-bar"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size:0.68rem; color:#64748b;">
+                            <span>0 Hz</span>
+                            <span id="audioHarmonicText">HARMONİK: TEMİZ</span>
+                            <span>20 kHz</span>
+                        </div>
+                    </div>
+                </div>
+
+            </aside>
+        </main>
+    </div>
+
+    <!-- GAME OVER / JUMPSCARE SCREEN -->
+    <div class="overlay-screen" id="gameOverScreen">
+        <h1 class="overlay-title" id="overlayTitle">ÖLDÜNÜZ!</h1>
+        <p class="overlay-desc" id="overlayDesc">
+            İçeri aldığınız varlık insan değildi. Kepenkleri kırdı ve sizi karanlığa sürükledi...
+        </p>
+        <button class="btn-restart" onclick="restartGame()">NÖBETE TEKRAR BAŞLA</button>
+    </div>
+
+    <!-- VICTORY SCREEN -->
+    <div class="overlay-screen" id="victoryScreen" style="background: rgba(4, 18, 12, 0.95);">
+        <h1 class="overlay-title" style="color: var(--neon-green); text-shadow: 0 0 30px var(--neon-green);">
+            SAAT 06:00 // GÜN DOĞDU!
+        </h1>
+        <p class="overlay-desc" style="color: #a7f3d0;">
+            Gece vardiyasını başarıyla tamamladınız. Bütün anomalileri yakaladınız ve hayatta kaldınız. Maaşınız ve priminiz hesabınıza aktarıldı!
+        </p>
+        <div style="font-size: 1.5rem; color: var(--neon-amber); margin-bottom: 20px; font-family: 'Orbitron', sans-serif;" id="victoryScore">
+            KAZANÇ: $1,450
+        </div>
+        <button class="btn-restart" style="background: var(--neon-green);" onclick="restartGame()">YENİ VARDİYAYA GEÇ</button>
+    </div>
+
+    <script>
+        /* SYNTHESIZED PROCEDURAL WEB AUDIO ENGINE */
+        let audioCtx = null;
+        let isAudioEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playBeep(freq = 800, type = 'sine', duration = 0.08, vol = 0.15) {
+            if (!isAudioEnabled) return;
+            initAudio();
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playShutterSound() {
+            if (!isAudioEnabled) return;
+            initAudio();
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(30, audioCtx.currentTime + 0.5);
+                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.6);
+            } catch(e) {}
+        }
+
+        function playScreamSound() {
+            if (!isAudioEnabled) return;
+            initAudio();
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(700, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(220, audioCtx.currentTime + 0.8);
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.9);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.9);
+            } catch(e) {}
+        }
+
+        function playCashRegister() {
+            if (!isAudioEnabled) return;
+            playBeep(987, 'triangle', 0.1, 0.2);
+            setTimeout(() => playBeep(1318, 'sine', 0.25, 0.25), 100);
+        }
+
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            const btn = document.getElementById('audioToggleBtn');
+            if (isAudioEnabled) {
+                btn.classList.add('active');
+                btn.innerText = '🔊 SES AÇIK';
+                initAudio();
+            } else {
+                btn.classList.remove('active');
+                btn.innerText = '🔇 SES KAPALI';
+            }
+        }
+
+        /* GAME STATE & PROCEDURAL CUSTOMER GENERATOR */
+        const SHIFT_HOURS = ["00:00", "01:00", "02:00", "03:00", "04:00", "05:00", "06:00"];
+        
+        let gameState = {
+            hourIndex: 0,
+            customersHandled: 0,
+            targetCustomers: 6,
+            money: 0,
+            sanity: 100,
+            uvActive: false,
+            currentCustomer: null,
+            shutterLocked: false
+        };
+
+        const HUMAN_NAMES = [
+            "Mehmet Kaya", "Ayşe Demir", "Caner Bulut", "Zeynep Arslan", 
+            "Burak Çelik", "Selin Şahin", "Oğuzhan Koç", "Elif Karaca"
+        ];
+
+        const HUMAN_DIALOGUES = [
+            "İyi geceler... Bir paket sakız ve su alabilir miyim?",
+            "Vardiyanın son saatleri mi? Kolay gelsin, bir kahve lütfen.",
+            "Depoyu fulleyebilir miyiz usta? Yolum biraz uzun da.",
+            "Dışarısı buz gibi, hemen yakıt fişi alıp çıkacağım."
+        ];
+
+        const ANOMALY_DIALOGUES = [
+            "İ-içeri... girebilir miyim? Sadece b-biraz et istiyorum...",
+            "Gözlerime bakma. Sadece kapıyı aç. Aç... hemen aç...",
+            "Bu beden çok dar geliyor... Lütfen kilidi çöz...",
+            "Gülümsüyorum çünkü insan gibi görünmem gerekiyor, değil mi?"
+        ];
+
+        const SKIN_COLORS = ["#d4a373", "#e0afa0", "#c68b59", "#8d5b4c", "#f3c68f"];
+        const HAIR_COLORS = ["#1c1917", "#451a03", "#78350f", "#292524", "#0f172a"];
+
+        function generateCustomer(forceAnomaly = null) {
+            const isAnomaly = forceAnomaly !== null ? forceAnomaly : Math.random() < 0.55;
+
+            let anomalyType = null;
+            if (isAnomaly) {
+                const types = ['veins', 'pulse', 'eyes', 'id_expired', 'id_stamp'];
+                anomalyType = types[Math.floor(Math.random() * types.length)];
+            }
+
+            const name = HUMAN_NAMES[Math.floor(Math.random() * HUMAN_NAMES.length)];
+            const skinColor = isAnomaly && anomalyType === 'veins' ? '#cbd5e1' : SKIN_COLORS[Math.floor(Math.random() * SKIN_COLORS.length)];
+            const hairColor = HAIR_COLORS[Math.floor(Math.random() * HAIR_COLORS.length)];
+
+            // ID Details
+            const birthYear = 1970 + Math.floor(Math.random() * 32);
+            let expiryYear = 2027 + Math.floor(Math.random() * 5);
+            let stampText = "ONAYLI";
+            let stampValid = true;
+
+            if (isAnomaly && anomalyType === 'id_expired') {
+                expiryYear = 2022; // EXPIRED!
+            }
+            if (isAnomaly && anomalyType === 'id_stamp') {
+                stampText = "SAHTE / GEÇERSİZ";
+                stampValid = false;
+            }
+
+            // Pulse
+            let bpm = 65 + Math.floor(Math.random() * 35);
+            if (isAnomaly && anomalyType === 'pulse') {
+                bpm = Math.random() > 0.5 ? 0 : 210; // Abnormal!
+            }
+
+            // Eyes / Pupils
+            let pupilType = 'normal';
+            if (isAnomaly && anomalyType === 'eyes') {
+                pupilType = Math.random() > 0.5 ? 'slit' : 'glowing';
+            }
+
+            const dialogue = isAnomaly ? 
+                ANOMALY_DIALOGUES[Math.floor(Math.random() * ANOMALY_DIALOGUES.length)] : 
+                HUMAN_DIALOGUES[Math.floor(Math.random() * HUMAN_DIALOGUES.length)];
+
+            return {
+                isAnomaly,
+                anomalyType,
+                name,
+                birthYear,
+                expiryYear,
+                stampText,
+                stampValid,
+                skinColor,
+                hairColor,
+                bpm,
+                pupilType,
+                dialogue,
+                hasVeins: isAnomaly && (anomalyType === 'veins' || Math.random() < 0.3)
+            };
+        }
+
+        function renderCustomer(customer) {
+            const head = document.getElementById('avatarHead');
+            const hair = document.getElementById('avatarHair');
+            const veins = document.getElementById('anomalyVeins');
+            const pLeft = document.getElementById('pupilLeft');
+            const pRight = document.getElementById('pupilRight');
+            const dialogue = document.getElementById('dialogueText');
+
+            head.style.backgroundColor = customer.skinColor;
+            hair.style.backgroundColor = customer.hairColor;
+            
+            if (customer.pupilType === 'slit') {
+                pLeft.style.width = '3px';
+                pLeft.style.height = '14px';
+                pLeft.style.borderRadius = '0';
+                pLeft.style.backgroundColor = '#ef4444';
+                pRight.style.width = '3px';
+                pRight.style.height = '14px';
+                pRight.style.borderRadius = '0';
+                pRight.style.backgroundColor = '#ef4444';
+            } else if (customer.pupilType === 'glowing') {
+                pLeft.style.backgroundColor = '#ec4899';
+                pLeft.style.boxShadow = '0 0 8px #ec4899';
+                pRight.style.backgroundColor = '#ec4899';
+                pRight.style.boxShadow = '0 0 8px #ec4899';
+            } else {
+                pLeft.style.width = '8px';
+                pLeft.style.height = '8px';
+                pLeft.style.borderRadius = '50%';
+                pLeft.style.backgroundColor = '#0f172a';
+                pLeft.style.boxShadow = 'none';
+                pRight.style.width = '8px';
+                pRight.style.height = '8px';
+                pRight.style.borderRadius = '50%';
+                pRight.style.backgroundColor = '#0f172a';
+                pRight.style.boxShadow = 'none';
+            }
+
+            veins.style.display = customer.hasVeins ? 'block' : 'none';
+            dialogue.innerText = `"${customer.dialogue}"`;
+
+            document.getElementById('idName').innerText = customer.name;
+            document.getElementById('idBirth').innerText = customer.birthYear;
+            document.getElementById('idExpiry').innerText = customer.expiryYear;
+            
+            const stampEl = document.getElementById('idStamp');
+            stampEl.innerText = customer.stampText;
+            if (customer.stampValid) {
+                stampEl.style.borderColor = '#059669';
+                stampEl.style.color = '#059669';
+            } else {
+                stampEl.style.borderColor = '#dc2626';
+                stampEl.style.color = '#dc2626';
+            }
+
+            document.getElementById('bpmValue').innerText = `${customer.bpm} BPM`;
+            if (customer.bpm === 0 || customer.bpm > 160) {
+                document.getElementById('bpmValue').style.color = '#ef4444';
+            } else {
+                document.getElementById('bpmValue').style.color = '#00ff66';
+            }
+
+            animateAudioBars(customer.isAnomaly);
+        }
+
+        function toggleUVLight() {
+            initAudio();
+            gameState.uvActive = !gameState.uvActive;
+            const viewport = document.getElementById('customerViewport');
+            const uvBtn = document.getElementById('uvButton');
+            const uvStateText = document.getElementById('uvStateText');
+
+            if (gameState.uvActive) {
+                playBeep(1200, 'square', 0.1, 0.2);
+                viewport.classList.add('uv-active');
+                uvBtn.classList.add('active-uv');
+                uvStateText.innerText = "AKTİF (395nm)";
+                uvStateText.style.color = "var(--neon-purple)";
+            } else {
+                playBeep(400, 'square', 0.08, 0.15);
+                viewport.classList.remove('uv-active');
+                uvBtn.classList.remove('active-uv');
+                uvStateText.innerText = "KAPALI";
+                uvStateText.style.color = "#64748b";
+            }
+        }
+
+        /* ANIMATED ECG PULSE */
+        const ecgCanvas = document.getElementById('ecgCanvas');
+        const ecgCtx = ecgCanvas.getContext('2d');
+        let ecgX = 0;
+        let prevY = 30;
+
+        function drawECG() {
+            if (!ecgCtx) return;
+            
+            ecgCtx.fillStyle = 'rgba(2, 6, 23, 0.08)';
+            ecgCtx.fillRect(0, 0, ecgCanvas.width, ecgCanvas.height);
+
+            let currentBpm = gameState.currentCustomer ? gameState.currentCustomer.bpm : 70;
+            let y = 30;
+
+            if (currentBpm > 0) {
+                if (ecgX % 50 > 20 && ecgX % 50 < 26) {
+                    y = 10;
+                } else if (ecgX % 50 >= 26 && ecgX % 50 < 32) {
+                    y = 50;
+                } else {
+                    y = 30 + (Math.random() * 4 - 2);
+                }
+            } else {
+                y = 30;
+            }
+
+            ecgCtx.strokeStyle = currentBpm === 0 || currentBpm > 150 ? '#ff1e44' : '#00ff66';
+            ecgCtx.lineWidth = 2;
+            ecgCtx.beginPath();
+            ecgCtx.moveTo(ecgX - 2, prevY);
+            ecgCtx.lineTo(ecgX, y);
+            ecgCtx.stroke();
+
+            prevY = y;
+            ecgX += 2;
+            if (ecgX > ecgCanvas.width) {
+                ecgX = 0;
+            }
+
+            requestAnimationFrame(drawECG);
+        }
+        drawECG();
+
+        function animateAudioBars(isAnomaly) {
+            const bars = document.querySelectorAll('.audio-bar');
+            bars.forEach(bar => {
+                const height = Math.floor(Math.random() * (isAnomaly ? 32 : 18)) + 4;
+                bar.style.height = `${height}px`;
+                if (isAnomaly) {
+                    bar.style.backgroundColor = '#ff1e44';
+                } else {
+                    bar.style.backgroundColor = '#00e5ff';
+                }
+            });
+        }
+        setInterval(() => {
+            if (gameState.currentCustomer) {
+                animateAudioBars(gameState.currentCustomer.isAnomaly);
+            }
+        }, 150);
+
+        function handleDecision(allowedEntry) {
+            if (gameState.shutterLocked) return;
+            initAudio();
+
+            const customer = gameState.currentCustomer;
+            if (!customer) return;
+
+            if (allowedEntry) {
+                if (customer.isAnomaly) {
+                    triggerJumpscare();
+                } else {
+                    playCashRegister();
+                    gameState.money += 150;
+                    gameState.customersHandled++;
+                    advanceShift();
+                }
+            } else {
+                playShutterSound();
+                gameState.shutterLocked = true;
+                const shutter = document.getElementById('securityShutter');
+                shutter.classList.add('closed');
+
+                setTimeout(() => {
+                    if (customer.isAnomaly) {
+                        playBeep(1400, 'sine', 0.2, 0.3);
+                        gameState.money += 250;
+                        gameState.customersHandled++;
+                    } else {
+                        playBeep(200, 'sawtooth', 0.4, 0.4);
+                        gameState.sanity -= 35;
+                        gameState.money -= 50;
+                        if (gameState.sanity <= 0) {
+                            triggerInsanityGameOver();
+                            return;
+                        }
+                    }
+
+                    shutter.classList.remove('closed');
+                    gameState.shutterLocked = false;
+                    advanceShift();
+                }, 1400);
+            }
+            updateStatusBar();
+        }
+
+        function advanceShift() {
+            gameState.hourIndex = Math.min(gameState.customersHandled, 6);
+            updateStatusBar();
+
+            if (gameState.customersHandled >= gameState.targetCustomers) {
+                setTimeout(() => {
+                    document.getElementById('victoryScore').innerText = `TOPLAM KAZANÇ: $${gameState.money}`;
+                    document.getElementById('victoryScreen').classList.add('active');
+                }, 600);
+                return;
+            }
+
+            const flash = document.getElementById('flashScreen');
+            flash.style.opacity = '0.3';
+            setTimeout(() => flash.style.opacity = '0', 80);
+
+            gameState.currentCustomer = generateCustomer();
+            renderCustomer(gameState.currentCustomer);
+        }
+
+        function updateStatusBar() {
+            document.getElementById('timeDisplay').innerText = SHIFT_HOURS[gameState.hourIndex];
+            document.getElementById('scoreDisplay').innerText = `${gameState.customersHandled} / ${gameState.targetCustomers} Müşteri`;
+            document.getElementById('moneyDisplay').innerText = `$${gameState.money}`;
+            document.getElementById('sanityDisplay').innerText = `${Math.max(0, gameState.sanity)}%`;
+        }
+
+        function triggerJumpscare() {
+            playScreamSound();
+            const flash = document.getElementById('flashScreen');
+            flash.style.background = '#ff0033';
+            flash.style.opacity = '0.9';
+
+            setTimeout(() => {
+                flash.style.opacity = '0';
+                document.getElementById('overlayTitle').innerText = "ANOMALİ SALDIRISI!";
+                document.getElementById('overlayDesc').innerText = 
+                    "İçeri aldığınız varlık insan değildi. Tezgaha atladı ve sizi paramparça etti... Vardiya başarısız oldu!";
+                document.getElementById('gameOverScreen').classList.add('active');
+            }, 300);
+        }
+
+        function triggerInsanityGameOver() {
+            document.getElementById('overlayTitle').innerText = "AKIL SAĞLIĞI ÇÖKTÜ!";
+            document.getElementById('overlayDesc').innerText = 
+                "Masum insanlara ardı ardına kepenk indirip paranoyaya kapıldınız. Güvenlik şirketi sizi görevden aldı...";
+            document.getElementById('gameOverScreen').classList.add('active');
+        }
+
+        function restartGame() {
+            document.getElementById('gameOverScreen').classList.remove('active');
+            document.getElementById('victoryScreen').classList.remove('active');
+            document.getElementById('securityShutter').classList.remove('closed');
+            
+            gameState.hourIndex = 0;
+            gameState.customersHandled = 0;
+            gameState.money = 0;
+            gameState.sanity = 100;
+            gameState.shutterLocked = false;
+            if (gameState.uvActive) toggleUVLight();
+
+            gameState.currentCustomer = generateCustomer();
+            renderCustomer(gameState.currentCustomer);
+            updateStatusBar();
+        }
+
+        window.addEventListener('load', () => {
+            gameState.currentCustomer = generateCustomer();
+            renderCustomer(gameState.currentCustomer);
+            updateStatusBar();
+        });
+    </script>
+</body>
+</html>
